@@ -1,0 +1,31 @@
+# 概念性 LangGraph flow（示例），根据你使用的 LangGraph 版本调整语法/配置
+flow:
+  name: web_retrieval_qa
+  nodes:
+    - id: input
+      type: InputNode
+      outputs: [query]
+    - id: pinecone_retriever
+      type: PineconeRetrieverNode
+      config:
+        index_name: langgraph-pka
+        top_k: 6
+      inputs: { query: input.query }
+      outputs: [matches]
+    - id: reranker
+      type: OptionalRerankerNode
+      config:
+        model: openai-reranker
+      inputs: { matches: pinecone_retriever.matches, query: input.query }
+      outputs: [reranked_matches]
+    - id: llm
+      type: LLMNode
+      config:
+        model: gpt-4o-mini
+        prompt_template: |
+          你是基于检索的问答系统。只使用检索到的片段回答，并在末尾列出引用。
+      inputs: { query: input.query, context: reranker.reranked_matches }
+      outputs: [answer]
+    - id: output
+      type: OutputNode
+      inputs: { answer: llm.answer, sources: pinecone_retriever.matches }

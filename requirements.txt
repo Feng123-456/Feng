@@ -1,0 +1,8 @@
+beautifulsoup4
+requests
+readability-lxml
+tiktoken
+openai
+pinecone-client
+streamlit
+python-dotenv
